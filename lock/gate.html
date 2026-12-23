@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Locked</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 18px;background:#0c3524;color:#1c2521;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+form{width:100%;max-width:380px;background:#fff;border-radius:24px;padding:28px 22px;text-align:center}
+svg{width:58px;height:58px;padding:14px;border-radius:18px;background:#e3f3e9;color:#1b7447}
+h1{font-size:1.25rem;margin:14px 0 4px}p{color:#56625c;font-size:.92rem;line-height:1.45}
+label{display:block;text-align:left;font-size:.85rem;font-weight:600;margin:20px 0 6px}
+input[type=password],input[type=text]{width:100%;font-size:16px;padding:13px 14px;border:1.5px solid #b9c6bf;border-radius:13px;color:#1c2521}
+input:focus{outline:3px solid #bfe3ce;border-color:#1b7447}
+.t{display:flex;align-items:center;gap:10px;min-height:44px;margin:4px 0 0;font-weight:500;font-size:.9rem;cursor:pointer}.t input{width:20px;height:20px;accent-color:#1b7447;flex:none}
+button{width:100%;min-height:50px;margin-top:12px;border:0;border-radius:14px;background:#1b7447;color:#fff;font-size:1rem;font-weight:700;cursor:pointer}button:disabled{opacity:.65}
+#m{min-height:1.4em;margin-top:12px;font-weight:600;color:#a81e1e}
+</style>
+</head>
+<body>
+<form id="f">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.500" y="10.500" width="15" height="10" rx="2.500"/><path d="M8 10.500V7.500a4 4 0 018 0v3M12 14.500v2"/></svg>
+<h1>This app is locked</h1><p>Enter the open password to continue.</p>
+<label for="p">Open password</label><input id="p" type="password" autocomplete="off" autocapitalize="none" spellcheck="false">
+<label class="t"><input id="s" type="checkbox"> Show password</label>
+<label class="t"><input id="k" type="checkbox"> Remember on this device</label>
+<button id="b">Unlock</button><p id="m" role="alert"></p>
+</form>
+<script id="d" type="text/plain">@@DATA@@</script>
+<script>
+(function(){
+  var X = @@INFO@@, $ = function(i){ return document.getElementById(i); }, busy = false;
+  function raw(s){ var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  /* The remembered key is kept by the browser in a form that cannot be read out again. The password itself is never stored. */
+  function store(mode, fn){
+    return new Promise(function(ok, no){
+      var r = indexedDB.open('ska_gate', 1);
+      r.onupgradeneeded = function(){ r.result.createObjectStore('k'); };
+      r.onerror = no;
+      r.onsuccess = function(){ var t = r.result.transaction('k', mode), q = fn(t.objectStore('k')); t.oncomplete = function(){ r.result.close(); ok(q && q.result); }; t.onerror = no; };
+    });
+  }
+  async function open(key){
+    var z = await crypto.subtle.decrypt({ name:'AES-GCM', iv: raw(X.iv) }, key, raw($('d').textContent.trim()));
+    var j = JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()), h = j.html;
+    Object.keys(j.assets).forEach(function(k){ h = h.split(k).join(j.assets[k]); });
+    return h;
+  }
+  function show(h){ document.open(); document.write(h); document.close(); }
+  $('k').checked = X.kind === 'apk';
+  $('s').onchange = function(){ $('p').type = this.checked ? 'text' : 'password'; };
+  $('f').onsubmit = async function(e){
+    e.preventDefault();
+    var pw = $('p').value; if (busy) return; if (!pw){ $('m').textContent = 'Enter the open password.'; return; }
+    busy = true; $('b').disabled = true; $('b').textContent = 'Unlocking...'; $('m').textContent = '';
+    var h = null;
+    try {
+      if (!window.crypto || !crypto.subtle || !window.DecompressionStream) throw new Error('old');
+      var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+      var key = await crypto.subtle.deriveKey({ name:'PBKDF2', hash:'SHA-256', salt: raw(X.salt), iterations: X.iter }, base, { name:'AES-GCM', length:256 }, false, ['decrypt']);
+      h = await open(key);
+      try { if ($('k').checked) await store('readwrite', function(o){ o.clear(); return o.put(key, X.salt); }); else await store('readwrite', function(o){ return o.clear(); }); } catch(x){}
+    } catch(x){
+      $('m').textContent = x && x.message === 'old' ? 'This browser cannot unlock the app. Open it in an up-to-date Chrome, as the README says.' : 'Wrong password.';
+      $('p').value = ''; $('p').focus();
+    }
+    busy = false; $('b').disabled = false; $('b').textContent = 'Unlock';
+    if (h) show(h);
+  };
+  window.addEventListener('load', async function(){
+    try { var key = await store('readonly', function(o){ return o.get(X.salt); }); if (key){ $('f').style.visibility = 'hidden'; return show(await open(key)); } } catch(x){}
+    $('f').style.visibility = ''; $('p').focus();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 /* ==========================================================
-   SKA_PRODUCT_POPUP_v4
+   SKA_PRODUCT_POPUP_v6
    Popup for product details, - / + quantity, tick boxes and manual entry.
    Works in: Billing, Edit Bill, Bill List edit, Requirement.
 
@@ -123,6 +123,7 @@
       var b = e.target.closest('[data-pp]');
       if (!b || !pop) return;
       var a = b.getAttribute('data-pp');
+      if (a !== 'sug' && pop.sugOpen){ pop.sugOpen = false; refresh(); }
       if (a === 'cancel') closePopup();
       else if (a === 'save') savePopup();
       else if (a === 'unit'){ pop.unit = b.getAttribute('data-u'); refresh(); }
@@ -142,11 +143,16 @@
       }
       else { $('pp-qty').value = Math.max(1, qtyOf($('pp-qty').value) + (a === 'plus' ? 1 : -1)); refresh(); }
     });
-    back.addEventListener('input', function(e){ if (pop && e.target.id === 'pp-name') pop.sugOpen = true; refresh(); });
+    back.addEventListener('input', function(e){ if (pop) pop.sugOpen = e.target.id === 'pp-name'; refresh(); });
     $('pp-name').addEventListener('focus', function(){ if (pop && pop.manual){ pop.sugOpen = true; refresh(); } });
+    /* close the product list as soon as another box is used */
+    $('pp-name').addEventListener('blur', function(){ if (pop && pop.sugOpen){ pop.sugOpen = false; refresh(); } });
+    back.addEventListener('pointerdown', function(e){ if (pop && pop.sugOpen && e.target !== $('pp-name') && !e.target.closest('#pp-sug,[data-pp],#pp-keep')) $('pp-name').blur(); });
     /* keep the keyboard steady while tapping a suggestion */
-    $('pp-sug').addEventListener('mousedown', function(e){ e.preventDefault(); });
+    /* and do not let the list close under the finger: the button would move and the tap would be lost */
+    back.addEventListener('mousedown', function(e){ if (e.target.closest('#pp-sug,[data-pp],#pp-keep')) e.preventDefault(); });
     back.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' && pop && pop.manual && e.target.id === 'pp-name'){ e.preventDefault(); $(LISTS[pop.key].prices ? 'pp-mrp' : 'pp-qty').focus(); return; }
       if (e.key === 'Enter' && e.target.tagName === 'INPUT'){ e.preventDefault(); savePopup(); }
       if (e.key === 'Escape') closePopup();
     });
@@ -316,12 +322,21 @@
     node.classList.add('pp-name'); node.setAttribute('role','button'); node.setAttribute('tabindex','0');
     node.setAttribute('data-ppr','open'); node.setAttribute('data-k', key); node.setAttribute('data-i', idx);
   }
+  /* Billing: "+ Manual entry" sits on the "Add Products" line */
+  function manualUp(){
+    var body = $('cart-body'), card = body && body.closest('.card'), h = card && card.querySelector('h3'); if (!h) return false;
+    if (!h.querySelector('.pp-b-man')){
+      var b = el('<button type="button" class="pp-b-man pp-up" data-ppr="manual" data-k="cart">+ Manual entry</button>');
+      h.appendChild(b);
+    }
+    return true;
+  }
   function barHtml(key){
     var n = LISTS[key].items().length, t = tickedIn(key).length, at = '" data-k="' + key + '"';
     return (n ? '<button type="button" class="pp-all" role="checkbox" aria-checked="' + (t === n) + '" data-ppr="all' + at + '><span class="pp-tick' + (t === n ? ' on' : '') + '"></span>All</button>' : '') +
       (t ? '<button type="button" class="pp-b-edit" data-ppr="editsel' + at + '>Edit (' + t + ')</button>' +
            '<button type="button" class="pp-b-del" data-ppr="delsel' + at + '>Remove (' + t + ')</button>' : '') +
-      '<button type="button" class="pp-b-man" data-ppr="manual' + at + '>+ Manual entry</button>';
+      (key === 'cart' && manualUp() ? '' : '<button type="button" class="pp-b-man" data-ppr="manual' + at + '>+ Manual entry</button>');
   }
   function bar(key){ return el('<div class="pp-bar" data-bar="' + key + '">' + barHtml(key) + '</div>'); }
 
@@ -577,6 +592,7 @@
     '.pp-big{display:flex}.pp-big button{width:52px;height:48px}#pp-box .pp-big input{flex:1;width:auto!important;height:48px;font-size:1.15rem}',
     '.pp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}',
     '.pp-bar>button{min-height:38px;padding:0 12px;border:1.5px solid #cbd5e1;border-radius:10px;background:#fff;color:#334155;font-weight:700;font-size:.85rem;cursor:pointer}',
+    '.pp-bar:empty{display:none}h3 .pp-up{margin-left:auto;min-height:36px;padding:0 13px;border:1.5px solid #cbd5e1;border-radius:11px;background:#fff;color:#334155;font-weight:700;font-size:.82rem;white-space:nowrap;cursor:pointer}',
     '.pp-bar .pp-all{display:inline-flex;align-items:center;gap:8px}.pp-bar .pp-b-edit{border-color:#4f46e5;color:#3730a3}.pp-bar .pp-b-del{border-color:#dc2626;color:#b91c1c}.pp-bar .pp-b-man{margin-left:auto;border-style:dashed;border-color:#4f46e5;color:#3730a3}',
     '.pp-tick{flex:none;position:relative;display:inline-block;width:22px;height:22px;padding:0;border:2px solid #64748b;border-radius:6px;background:#fff;cursor:pointer}',
     'button.pp-tick::before{content:"";position:absolute;top:-10px;right:-10px;bottom:-10px;left:-10px}',
