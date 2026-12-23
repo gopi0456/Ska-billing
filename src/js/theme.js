@@ -1,5 +1,5 @@
 /* ==========================================================
-   SKA_THEME_v9 - the look of the whole app (colours, menu, cards, buttons, icons)
+   SKA_THEME_v11 - the look of the whole app (colours, menu, cards, buttons, icons)
    - Six herbal themes. A new one is used each time the app is opened.
    - Settings > App colours lets the user keep one favourite.
    This file only changes how things look. To switch it off, remove its <script> line in index.html.
@@ -68,7 +68,9 @@
     var t = T[k];
     ['lotus','bowl','sprig','bottle'].forEach(function(n){ root.style.setProperty('--art-' + n, art(n, t.p, .22)); });
     tile('--art-page', herbTile(t.p, .2), k);
-    tile('--art-full', herbTile(t.p, .15), k);
+    tile('--art-full', herbTile(t.p, .17), k);
+    tile('--art-deep', herbTile('#ffffff', .2), k);
+    root.style.setProperty('--art-ink', art('branch', t.d, .3, 2));
     root.style.setProperty('--art-white', art('branch', '#ffffff', .3, 2));
     root.style.setProperty('--art-soft', art('branch', t.p, .24, 2));
     root.style.setProperty('--art-gold', art('lotus', t.a, .4));
@@ -149,13 +151,6 @@
     });
   }
 
-  function rainbow(){
-    var sel = ['.cust-item', '.mgmt-cust-item', '.cust-item-req', '.bill-item'];
-    return ['tulsi','neel','haldi','jamun','mor','kumkum'].map(function(k, i){
-      var t = T[k];
-      return sel.map(function(x){ return '& ' + x + ':nth-child(6n+' + (i + 1) + ')'; }).join(',') + '{--c:' + t.p + ';--cd:' + t.d + ';--cs:' + t.s + ';--cl:' + t.l + ';--cm:' + art(['sprig','lotus','bottle','bowl'][i % 4], t.p, .26) + '}';
-    }).join('\n');
-  }
   function mask(n){ return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + I[n] + '</svg>') + '")'; }
   /* Cards: only the emoji characters are taken out. The words stay as plain text, because older code reads them to hide BP for customers. */
   var EMO = /(?:📅|💲|📱|📋|🛒|📦|✅|⏳|🏪)\uFE0F?\s*/g;
@@ -176,7 +171,7 @@
     });
   }
 
-  var FRAMES = 36;   /* steps in assets/pots-blue.webp */
+  var FRAMES = 24;   /* steps in assets/pots-blue.webp */
 
   /* ---------- styles ---------- */
   var leaf = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='130' viewBox='0 0 220 130' fill='none' stroke='white' stroke-opacity='.13' stroke-width='1.6'%3E%3Cpath d='M-10 125C50 110 90 70 112 8'/%3E%3Cpath d='M28 110c-6-20 0-34 14-44 5 18 1 33-14 44zM56 90c-9-17-6-33 6-45 9 16 7 32-6 45zM82 62c-10-14-10-29 0-42 10 13 10 28 0 42zM40 104c14-12 30-13 45-4-13 13-29 15-45 4zM70 78c12-13 27-16 43-9-10 15-26 18-43 9zM93 46c9-14 23-19 38-15-7 15-21 20-38 15z'/%3E%3Cpath d='M150 140c10-34 34-58 72-70M168 104c-4-14 1-25 12-32 3 14-1 25-12 32zM190 84c-1-14 5-24 17-28 1 13-5 23-17 28zM176 100c10-4 22-1 30 8-11 5-22 2-30-8z'/%3E%3C/svg%3E\")";
@@ -359,7 +354,8 @@
 /* pots in the header */
 .header .ska-pot{position:absolute;bottom:27px;width:var(--pw);height:var(--ph);overflow:hidden;pointer-events:none;z-index:0;contain:strict}
 .header .ska-pot.l{left:max(3px,env(safe-area-inset-left))}.header .ska-pot.r{right:max(3px,env(safe-area-inset-right));transform:scaleX(-1)}
-.header .ska-pot img{display:block;width:100%;height:calc(var(--ph)*${FRAMES});max-width:none;animation:skaPot 2.6s steps(${FRAMES}) infinite;will-change:transform}
+.header .ska-pot img{display:block;width:100%;height:calc(var(--ph)*${FRAMES});max-width:none;animation:skaPot 2.2s steps(${FRAMES}) infinite}
+.pots-rest .ska-pot img{animation-play-state:paused!important}
 .header .ska-pot.r img{animation-delay:-1.1s}
 @keyframes skaPot{to{transform:translateY(-100%)}}
 .header.no-pots .ska-pot{display:none}
@@ -392,37 +388,78 @@
 /* 1: the outer card, softly tinted */
 & .card,& .blx-card{background-color:var(--t-s)!important;border-color:var(--t-l)!important}
 & .card .update-mobile-wrap,& .card .price-selection,& .card .customer-type-selector,& .card .btn-share,& .card .btn-import,& .card .btn-debug,& .card .summary-grid>div:not(:last-child),& #profile-details,& .backup-info,& #panel-admin .card>div[style*="background"]{background-color:#fff!important}
-/* 2: section headings, filled like the chosen menu button */
+/* 2: the menu, the history button and every section heading share one colour */
+& .tabs{background:var(--t-p)!important;border-color:var(--t-p)!important}
+& .tabs .tab-btn{color:#fff!important}
+& .tabs .tab-btn.active{background:var(--t-a)!important;color:var(--t-d)!important}
+& .tabs .tab-btn.active .tab-icon{color:var(--t-d)}
 & .card h3{background:var(--t-p)!important;color:#fff!important;border:0!important;border-radius:14px;padding:8px 10px 8px 8px!important;min-height:52px;margin:0 0 14px!important}
-& .container .card:nth-of-type(2) h3,& #ska-look h3{background:var(--t-d)!important}
 & .card h3>.ski,& .card h3 .icon{background:rgba(255,255,255,.17)!important;color:var(--t-a)!important}
 & .card h3 .pp-up{border-color:transparent;background:var(--t-a);color:var(--t-d);font-family:SkaHead,sans-serif}
 & #detail-cust-name,& #req-detail-cust-name,& #customer-mgmt-view h3{padding:10px 14px!important;flex-wrap:wrap}
+& .blx-toggle{background-color:var(--t-p)!important;color:#fff!important;border-color:var(--t-p)!important;background-image:var(--art-white)!important}
 & #ska-lvl2{background:var(--t-p) var(--art-white) right -8px top -4px/130px no-repeat;border-radius:18px;padding:12px;margin-bottom:14px}
 & #ska-lvl2 h3{background:none!important;padding:0!important;min-height:0;margin-bottom:12px!important}
-& #ska-lvl2 .btn{background-color:var(--t-a)!important;color:var(--t-d)!important;border-color:transparent!important;margin:0 0 10px!important}
+& #ska-lvl2 .btn{background-color:var(--t-a)!important;background-image:none!important;color:var(--t-d)!important;border-color:transparent!important;margin:0 0 10px!important}
 & #ska-lvl2 input{margin:0!important;border-color:transparent!important}
-/* 3: every customer and bill card in its own colour */
-${rainbow()}
-& .cust-item,& .mgmt-cust-item,& .cust-item-req,& .bill-item{background:linear-gradient(100deg,var(--cs) 0,var(--cs) 38%,#fff 100%)!important;border:1.5px solid var(--cl)!important;position:relative;overflow:hidden}
+/* 3: customer and bill cards are white, all alike */
+& .cust-item,& .mgmt-cust-item,& .cust-item-req,& .bill-item{--c:var(--t-p);--cd:var(--t-d);--cl:var(--t-l);--cm:var(--art-sprig);background:#fff!important;border:1.5px solid var(--t-l)!important;box-shadow:none!important;transition:none!important;position:relative;overflow:hidden}
+& .bill-item{--cm:var(--art-lotus)}& .mgmt-cust-item{--cm:var(--art-bottle)}
 & .cust-item::after,& .mgmt-cust-item::after,& .bill-item::after{content:"";position:absolute;right:12px;top:10px;width:46px;height:46px;background:var(--cm) center/contain no-repeat;pointer-events:none;z-index:0}
 & .cust-item>*,& .mgmt-cust-item>*,& .cust-item-req>*,& .bill-item>*{position:relative;z-index:1}
-& .cust-item:active,& .cust-item-req:active,& .bill-item:active{background:var(--cs)!important}
+& .cust-item:active,& .cust-item-req:active,& .bill-item:active{background:var(--t-s)!important}
 & .cust-item[data-in],& .cust-item-req[data-in],& .mgmt-cust-item[data-in]{padding-left:68px!important}
 & .mgmt-cust-item[data-in] .mgmt-cust-actions{margin-left:-54px}
-& [data-in]::before{content:attr(data-in);position:absolute;left:12px;top:14px;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--c);color:#fff;font:700 1.2rem SkaHead,sans-serif}
+& [data-in]::before{content:attr(data-in);position:absolute;left:12px;top:14px;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--t-a);color:var(--t-d);font:700 1.2rem SkaHead,sans-serif}
 & .cust-item strong,& .mgmt-cust-item strong,& .cust-item-req strong,& .bill-item>div:nth-child(2) strong{color:var(--cd)!important}
-& .cust-item .phone-badge,& .cust-item-req .phone-badge{background:#fff!important;color:var(--cd)!important;border:1px solid var(--cl)!important;margin-left:0!important}
+& .cust-item .phone-badge,& .cust-item-req .phone-badge{background:var(--t-s)!important;color:var(--cd)!important;border:1px solid var(--cl)!important;margin-left:0!important}
 & .cust-item strong,& .cust-item-req strong{margin-right:7px}
 & .cust-item .customer-type-badge,& .cust-item-req .customer-type-badge{margin-bottom:0!important}
 & .cust-item-req span[style*="float:right"]{color:var(--c)!important}
 & .card .s-icon{background:#fff!important}& #history-detail-view div[style*="ff9800"]{background:#fff!important}
 @media (max-width:350px){& .card h3 .pp-up{padding:0 9px;font-size:.74rem}& .card h3{gap:7px}}
 & .bill-item .bill-number-badge{background:var(--c)!important}
-& .bill-item .remarks-text{background:#fff}
+& .bill-item .remarks-text{background:var(--t-s)}
 & .bill-item>div:nth-child(2) strong::before{color:var(--c)}
 & .bill-item>div:nth-child(2)>div:last-child:not(:first-child):not([data-ska-cbp]){color:#fff!important;background:var(--c);border-color:var(--c)}
-& .bill-item .btn-share,& .bill-item button[style]{background-color:#fff!important;border-color:var(--cl)!important;color:var(--cd)!important}`.replace(/&(?=[ {])/g, 'html[data-ska][data-ska]');
+& .bill-item .btn-share,& .bill-item button[style]{background-color:#fff!important;border-color:var(--cl)!important;color:var(--cd)!important}
+/* ===== v11: strong big card = menu colour, white cards on top, herbal drawings on all of them ===== */
+/* 1: page background, seen on both sides and between the big cards */
+&{background-color:var(--t-s)}
+& .container{padding-left:22px!important;padding-right:22px!important}
+@media (max-width:350px){& .container{padding-left:14px!important;padding-right:14px!important}}
+/* 2: the big card, the menu and the settings menu */
+& .card,& .blx-card{background-color:var(--t-p)!important;background-image:var(--art-deep)!important;background-size:210px 210px!important;border-color:var(--t-p)!important;color:#fff;padding:13px!important;margin-bottom:20px!important;box-shadow:0 14px 26px -18px var(--t-d)!important}
+& .tabs{background:var(--t-p) var(--art-deep) center 8px/170px!important}
+& .settings-submenu button:nth-child(n){background-color:var(--t-p)!important;background-image:var(--art-deep)!important;background-size:170px 170px!important;background-repeat:repeat!important;background-position:center top!important;color:#fff!important;border-color:var(--t-p)!important}
+& .settings-submenu button:nth-child(n) .ski{background:rgba(255,255,255,.17);color:var(--t-a)}
+& .settings-submenu button:nth-child(n).active{background-color:var(--t-a)!important;background-image:var(--art-ink)!important;background-size:60px 25px!important;background-repeat:no-repeat!important;background-position:right -6px bottom -4px!important;color:var(--t-d)!important;border-color:var(--t-a)!important}
+& .settings-submenu button:nth-child(n).active .ski{background:var(--t-d);color:var(--t-a)}
+& .tabs .tab-btn.active{background:var(--t-a) var(--art-ink) right -8px bottom -4px/62px 26px no-repeat!important}
+/* headings are only words on the big card */
+& .card h3{background:none!important;padding:0 2px!important;min-height:40px}
+& #detail-cust-name,& #req-detail-cust-name,& #customer-mgmt-view h3{padding:4px 2px!important}
+& #ska-lvl2{background:none;padding:0;border-radius:0;margin-bottom:12px}
+/* buttons on the big card */
+& .card .btn-primary,& .card .btn-export,& .blx-show,& .card .blx-pag button:not(:disabled),& .blx-card .blx-pag button:not(:disabled){background-color:var(--t-a)!important;background-image:var(--art-ink)!important;color:var(--t-d)!important;border-color:transparent!important;box-shadow:none!important}
+& #ska-lvl2 .btn{background-image:var(--art-ink)!important}
+& .blx-toggle{background-color:var(--t-d)!important;border-color:var(--t-d)!important}
+/* 3: white cards and boxes on the big card */
+& .cust-item,& .mgmt-cust-item,& .cust-item-req,& .bill-item,& .req-item{background:#fff var(--art-full) right top/170px 170px repeat!important;border-color:transparent!important}
+& .cust-item::after,& .mgmt-cust-item::after,& .bill-item::after{display:none}
+& .card .update-mobile-wrap,& .card .price-selection,& .card .customer-type-selector,& .card .summary-grid>div:not(:last-child),& #profile-details,& .backup-info,& #history-detail-view div[style*="ff9800"],& #panel-admin .card>div[style*="background"],& .dropdown-list,& .blx-dd,& #ska-look .lk button{background:#fff var(--art-full) center top/170px 170px repeat!important}
+& .card .summary-grid>div:last-child,& #history-detail-view div[style*="4caf50"]{background-color:var(--t-d)!important}
+/* words straight on the big card are white; rows and messages get their own white box */
+& .card h4,& .card .section-title,& .card .section-title h4,& .card p:not(:empty),& .card p:not(:empty) strong,& .blx-card>div:not([class]):not([id]){color:#fff!important}
+& #panel-admin .card>div[style*="background"] h4,& .cust-item p,& .cust-item-req p,& .bill-item p,& .req-item p,& .mgmt-cust-item p{color:var(--ink)!important}
+& .card h4 .s-icon,& .card .section-title .s-icon{background:rgba(255,255,255,.17)!important;color:var(--t-a)!important}
+& #upload-status:not(:empty),& #backup-status:not(:empty){background:#fff!important;color:var(--ink)!important;border-radius:12px;padding:9px 12px!important;margin-top:10px}
+& .manual-prod-item{background:#fff var(--art-full) center top/170px 170px repeat!important;border-color:transparent!important;border-radius:14px!important}
+& .manual-prod-item .prod-name{color:var(--ink)!important}& .manual-prod-item .prod-prices{color:var(--muted)!important}
+& .customer-type-badge.type-stockist{background:#d9f5e8!important}& .customer-type-badge.type-distributor{background:#ffeede!important}& .customer-type-badge.type-customer{background:#e2ecff!important}
+& .cust-item,& .mgmt-cust-item,& .cust-item-req,& .bill-item,& .req-item,& .manual-prod-item,& .backup-info,& #profile-details,& .pc-grid,& #panel-admin .card>div[style*="background"]{color:var(--ink)!important}
+& .btn-disabled,& .blx-pag button:disabled{color:#59635d!important}
+& #blx-cards span[style*="888"],& .blx-modal-box label{color:var(--muted)!important}`.replace(/&(?=[ {])/g, 'html[data-ska][data-ska]');
   var st = document.createElement('style');
   st.id = 'ska-theme-css'; st.textContent = css;
   (document.head || root).appendChild(st);
@@ -469,7 +506,7 @@ ${rainbow()}
   }
 
   /* ---------- a pot on the fire at each side of the header ----------
-     One small picture strip holds all 36 steps. The phone's screen chip only slides it,
+     One small picture strip holds all 24 steps. The phone's screen chip only slides it,
      so nothing is drawn again and the app stays quick. */
   function pots(){
     var h = document.querySelector('.header'); if (!h || h.querySelector('.ska-pot')) return;
@@ -480,6 +517,16 @@ ${rainbow()}
       h.appendChild(d);
     });
     potSize(); window.addEventListener('resize', potSize);
+    /* the fire rests while scrolling, typing or in a window, and after 20 quiet seconds; a touch wakes it */
+    var wake = 0, sleep = 0;
+    function play(){ root.classList.remove('pots-rest'); clearTimeout(sleep); sleep = setTimeout(function(){ root.classList.add('pots-rest'); }, 20000); }
+    function rest(ms){
+      root.classList.add('pots-rest'); clearTimeout(wake);
+      wake = setTimeout(function(){ var a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return rest(1500); play(); }, ms);
+    }
+    window.addEventListener('scroll', function(){ rest(500); }, { passive:true });
+    ['focusin', 'click'].forEach(function(e){ document.addEventListener(e, function(){ rest(900); }, { passive:true }); });
+    play();
   }
   /* as big as the free space beside the shop name allows; hidden when a long name needs the room */
   var potKey = '';

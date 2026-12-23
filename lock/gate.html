@@ -45,7 +45,10 @@ button{width:100%;min-height:50px;margin-top:12px;border:0;border-radius:14px;ba
   async function open(key){
     var z = await crypto.subtle.decrypt({ name:'AES-GCM', iv: raw(X.iv) }, key, raw($('d').textContent.trim()));
     var j = JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()), h = j.html;
-    Object.keys(j.assets).forEach(function(k){ h = h.split(k).join(j.assets[k]); });
+    Object.keys(j.assets).forEach(function(k){
+      var a = j.assets[k], c = a.indexOf(','), u = URL.createObjectURL(new Blob([raw(a.slice(c + 1))], { type: a.slice(5, a.indexOf(';')) }));
+      h = h.split(k).join(u);
+    });
     return h;
   }
   function show(h){ document.open(); document.write(h); document.close(); }
