@@ -1,0 +1,53 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+android/app/build/
+android/.gradle/
+android/build/
+
+# IDE files
+.vscode/
+.idea/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+*.backup*
+src/*.backup*
+node_modules/
+android/build/
+android/app/build/
+backups/
+*.bak-*
+*.apk
+build.sh
+*.bak-*
+backups/
+desktop-config/node_modules/
+desktop-config/dist-web/
+dist-desktop/
+*.bak_*
+ska-diag*.txt
+electron-win/node_modules/
+electron-win/web/
+electron-win/dist-exe/
+exe-out/
+apk-out/
+
+# Private files
+*.jks
+*.keystore
+*.zip
+SKA_Backup_*.json
+android/.kotlin/
+.github/workflows/
