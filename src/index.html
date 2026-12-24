@@ -40,7 +40,7 @@
 
 
 
-<script src="js/theme.js?v=12"></script>
+<script src="js/theme.js?v=13"></script>
 </head>
 <body>
 <div id="login-overlay">
@@ -179,9 +179,9 @@ function selectStockistId(id){document.getElementById('stockist-id').value=id;do
 
 function selectProduct(name){document.getElementById('prod-search').value='';document.getElementById('prod-list').classList.remove('show');const p=dropdownCache.products.find(x=>x.name===name);if(p){const mrp=parseFloat(p.detail.match(/MRP: ([\d.]+)/)[1])||0,sp=parseFloat(p.detail.match(/SP: ([\d.]+)/)[1])||0,bp=parseFloat(p.detail.match(/BP: ([\d.]+)/)[1])||0;const ex=cart.find(i=>i.item_name===p.name);if(ex)ex.qty+=1;else cart.push({item_name:p.name,mrp,sp,bp,qty:1});renderCart()}}
 
-function handleUpdateMobileCheck(prefix,cb){const wrap=document.getElementById(`${prefix}-update-wrap`),mi=document.getElementById(`${prefix}-mobile`),ni=document.getElementById(prefix==='bill'?'cust-name':'req-cust');if(cb.checked){if(!ni.value.trim()){alert('⚠️ Enter customer name first.');cb.checked=false;return}if(confirm(`⚠️ UPDATE MOBILE\n\nUpdate for "${ni.value.trim()}"?`)){cb.checked=true;wrap.classList.add('active');mi.classList.add('update-mode');mi.focus();mi.select()}else{cb.checked=false;wrap.classList.remove('active');mi.classList.remove('update-mode')}}else{wrap.classList.remove('active');mi.classList.remove('update-mode')}}
+function handleUpdateMobileCheck(prefix,cb){const wrap=document.getElementById(`${prefix}-update-wrap`),mi=document.getElementById(prefix==='bill'?'cust-mobile':`${prefix}-mobile`),ni=document.getElementById(prefix==='bill'?'cust-name':'req-cust');if(cb.checked){if(!ni.value.trim()){alert('⚠️ Enter customer name first.');cb.checked=false;return}if(confirm(`⚠️ UPDATE MOBILE\n\nUpdate for "${ni.value.trim()}"?`)){cb.checked=true;wrap.classList.add('active');mi.classList.add('update-mode');mi.focus();mi.select()}else{cb.checked=false;wrap.classList.remove('active');mi.classList.remove('update-mode')}}else{wrap.classList.remove('active');mi.classList.remove('update-mode')}}
 function toggleUpdateMobile(p){const c=document.getElementById(`${p}-update-mobile`);c.checked=!c.checked;handleUpdateMobileCheck(p,c)}
-function resetUpdateMobile(p){document.getElementById(`${p}-update-mobile`).checked=false;document.getElementById(`${p}-update-wrap`).classList.remove('active');document.getElementById(`${p}-mobile`).classList.remove('update-mode')}
+function resetUpdateMobile(p){document.getElementById(`${p}-update-mobile`).checked=false;document.getElementById(`${p}-update-wrap`).classList.remove('active');document.getElementById(p==='bill'?'cust-mobile':`${p}-mobile`).classList.remove('update-mode')}
 function findCustomer(cs,n,m){const cm=(m||'').replace(/\D/g,'');let c=cs.find(x=>x.name===n&&(x.mobile||'').replace(/\D/g,'')===cm);if(c)return c;if(!cm){c=cs.find(x=>x.name===n&&!(x.mobile&&x.mobile.trim()));if(c)return c}return null}
 
 document.querySelectorAll('.tab-btn').forEach(btn=>{btn.addEventListener('click',function(){const t=this.getAttribute('data-tab');document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(e=>e.classList.remove('active'));document.getElementById(t).classList.add('active');this.classList.add('active');requestAnimationFrame(()=>{if(t==='history'){goBackToCustomers();loadHistoryCustomers()}else if(t==='requirement'){goBackToReqCustomers();loadRequirementCustomers()}else if(t==='settings')loadManualProducts()})})});
@@ -255,7 +255,7 @@ function renderReq(){document.getElementById('req-body').innerHTML=reqList.map((
 
 
 
-async function setupBackButton(){if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App){try{const App=window.Capacitor.Plugins.App;await App.addListener('backButton',()=>{if(window.skaPopupBack&&window.skaPopupBack())return;if(document.getElementById('share-modal').style.display==='block'){closeShareModal();return}if(document.getElementById('edit-modal').style.display==='block'){closeEditModal();return}if(document.getElementById('view-bill-modal').style.display==='block'){closeViewBillModal();return}if(document.getElementById('customer-mgmt-view').style.display==='block'){hideCustomerManagement();return}if(document.getElementById('history-detail-view').style.display==='block'){goBackToCustomers();return}if(document.getElementById('req-detail-view').style.display==='block'){goBackToReqCustomers();return}if(confirm('⚠️ Exit SK Aayurveda app?'))App.exitApp()})}catch(e){console.error(e)}}}
+async function setupBackButton(){if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App){try{const App=window.Capacitor.Plugins.App;await App.addListener('backButton',()=>{if(window.skaPopupBack&&window.skaPopupBack())return;if(document.getElementById('share-modal').style.display==='block'){closeShareModal();return}if(document.getElementById('edit-modal').style.display==='block'){closeEditModal();return}if(document.getElementById('view-bill-modal').style.display==='block'){closeViewBillModal();return}if(document.getElementById('customer-mgmt-view').style.display==='block'){hideCustomerManagement();return}if(document.getElementById('history-detail-view').style.display==='block'){goBackToCustomers();return}if(document.getElementById('req-detail-view').style.display==='block'){goBackToReqCustomers();return}if(window.skaAsk){skaAsk('Close the app?\n\nAll your bills are saved.',{ok:'Close app',no:'Stay',icon:'exit'}).then(y=>{if(y)App.exitApp()});return}if(confirm('⚠️ Exit SK Aayurveda app?'))App.exitApp()})}catch(e){console.error(e)}}}
 
 
 
@@ -1036,8 +1036,10 @@ document.addEventListener('DOMContentLoaded', function() {
 })();
 </script>
 
-<script src="js/product-popup.js?v=7"></script>
+<script src="js/product-popup.js?v=8"></script>
 <script src="js/security.js?v=2"></script>
 <script src="js/libs.js?v=1"></script>
+<script src="js/dialogs.js?v=1"></script>
+<script src="js/bin.js?v=1"></script>
 </body>
 </html>
