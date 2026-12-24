@@ -86,6 +86,7 @@ function keepSalt(){
   if (!Buffer.concat([d.update(box.subarray(0, -16)), d.final()]).equals(data)) throw new Error('Self check failed');
   const page = fs.readFileSync(path.join(__dirname, 'gate.html'), 'utf8')
     .replace('@@INFO@@', function(){ return JSON.stringify({ kind: kind, iter: ITER, salt: salt.toString('base64'), iv: iv.toString('base64') }); })
+    .replace('@@POT@@', function(){ return 'data:image/webp;base64,' + fs.readFileSync(path.join(SRC, 'assets/pots-blue.webp')).toString('base64'); })   /* the opening picture */
     .replace('@@DATA@@', function(){ return box.toString('base64'); });
   fs.mkdirSync(out, { recursive: true });
   if (kind === 'apk'){

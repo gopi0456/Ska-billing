@@ -1,5 +1,5 @@
 /* ==========================================================
-   SKA_THEME_v11 - the look of the whole app (colours, menu, cards, buttons, icons)
+   SKA_THEME_v12 - the look of the whole app (colours, menu, cards, buttons, icons)
    - Six herbal themes. A new one is used each time the app is opened.
    - Settings > App colours lets the user keep one favourite.
    This file only changes how things look. To switch it off, remove its <script> line in index.html.
@@ -79,6 +79,37 @@
   }
   var current = choose();
   apply(current);
+
+  /* ---------- opening screen: the pot is shown until the page behind it is ready ----------
+     Same picture and colours as the first screen in lock/gate.html, so the change from one to the other is not seen. */
+  (function(){
+    var c = document.createElement('style'), d = document.createElement('div'), t0 = performance.now(), ready = 0;
+    c.textContent = `#ska-splash{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0c3524;color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center;opacity:1;transition:opacity .3s}
+#ska-splash .sp-pot{order:-1;width:100px;height:126px;overflow:hidden;contain:strict}
+#ska-splash img{display:block;width:100px;height:3024px;max-width:none;animation:spPot 2.2s steps(24) infinite}
+#ska-splash b{margin-top:16px;font-size:1.45rem;letter-spacing:1.5px;color:#f6bd3b}
+#ska-splash small{margin-top:5px;font-size:.76rem;letter-spacing:3px;opacity:.88}
+#ska-splash i{position:relative;overflow:hidden;width:120px;height:4px;margin-top:24px;border-radius:9px;background:rgba(255,255,255,.18)}
+#ska-splash i::after{content:"";position:absolute;top:0;left:0;width:45%;height:100%;border-radius:9px;background:#f6bd3b;animation:spBar 1.1s ease-in-out infinite alternate}
+@keyframes spPot{to{transform:translateY(-100%)}}
+@keyframes spBar{to{transform:translateX(122%)}}
+@media (prefers-reduced-motion:reduce){#ska-splash img,#ska-splash i::after{animation:none}}
+#ska-splash.gone{opacity:0;pointer-events:none}
+@keyframes spEnd{to{visibility:hidden}}#ska-splash{animation:spEnd 0s 8s forwards}`;
+    d.id = 'ska-splash'; d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = '<b>SK AAYURVEDA</b><small>KEVA SUPER STOCK POINT</small><i></i><div class="sp-pot"><img src="assets/pots-blue.webp" alt=""></div>';
+    (document.head || root).appendChild(c); root.appendChild(d);
+    (function look(){
+      var now = performance.now(), p = document.querySelectorAll('.header .ska-pot img');
+      if (!ready && document.readyState === 'complete' && Array.from(p).every(function(i){ return i.complete; })) ready = now;
+      if ((ready && now - ready > 300) || now - t0 > 6000){
+        d.classList.add('gone');
+        d.addEventListener('transitionend', function(){ d.remove(); c.remove(); });
+        return;
+      }
+      requestAnimationFrame(look);
+    })();
+  })();
 
   /* ---------- icons ---------- */
   var I = {
@@ -455,6 +486,24 @@
 & .card h4 .s-icon,& .card .section-title .s-icon{background:rgba(255,255,255,.17)!important;color:var(--t-a)!important}
 & #upload-status:not(:empty),& #backup-status:not(:empty){background:#fff!important;color:var(--ink)!important;border-radius:12px;padding:9px 12px!important;margin-top:10px}
 & .manual-prod-item{background:#fff var(--art-full) center top/170px 170px repeat!important;border-color:transparent!important;border-radius:14px!important}
+/* bill cards: number and status on top, date and BP side by side, prices in one strip, buttons all the same size */
+& .bill-item>div:first-child{gap:7px}
+& .bill-item>div:first-child::after{content:"";order:2;flex:0 0 100%;height:0;margin-top:-7px}
+& .bill-item>div:first-child>.bp-status-badge{order:1;margin-left:auto!important}
+& .bill-item .customer-type-badge{order:3}& .bill-item .stockist-id-badge{order:4}& .bill-item>div:first-child>div{order:5}
+& .bill-item>div:nth-child(2){display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:9px 10px;align-items:center;border-top:1px dashed var(--t-l);padding-top:11px}
+& .bill-item>div:nth-child(2)>div:first-child{display:contents}
+& .bill-item>div:nth-child(2) strong{grid-row:1;grid-column:1;white-space:nowrap}
+& .bill-item>div:nth-child(2)>div:last-child:not(:first-child){grid-row:1;grid-column:2;white-space:nowrap}
+& .bill-item>div:nth-child(2)>div:first-child>div{grid-column:1/-1;margin:0!important}
+& .bill-item>div:nth-child(2)>div:first-child>div:nth-of-type(1){background:var(--t-s);border-radius:11px;padding:8px 12px;color:var(--cd)!important;text-align:center}
+& .bill-item>div:nth-child(2)>div:first-child>div:nth-of-type(2){font-size:.95rem!important;color:var(--cd)!important}
+& .bill-item .bill-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px!important}
+& .bill-item .bill-actions .btn{width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:8px 4px!important;white-space:nowrap}
+& .bill-item .bill-actions .btn:last-child:nth-child(odd){grid-column:1/-1}
+& .bill-item.completed .bill-actions{grid-template-columns:repeat(3,1fr)}& .bill-item.completed .bill-actions .btn:last-child:nth-child(3){grid-column:auto}
+/* a long press on a button must not select its words */
+& button,& .tabs,& label,& h3{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 & .manual-prod-item .prod-name{color:var(--ink)!important}& .manual-prod-item .prod-prices{color:var(--muted)!important}
 & .customer-type-badge.type-stockist{background:#d9f5e8!important}& .customer-type-badge.type-distributor{background:#ffeede!important}& .customer-type-badge.type-customer{background:#e2ecff!important}
 & .cust-item,& .mgmt-cust-item,& .cust-item-req,& .bill-item,& .req-item,& .manual-prod-item,& .backup-info,& #profile-details,& .pc-grid,& #panel-admin .card>div[style*="background"]{color:var(--ink)!important}

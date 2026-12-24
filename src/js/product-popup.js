@@ -1,5 +1,5 @@
 /* ==========================================================
-   SKA_PRODUCT_POPUP_v6
+   SKA_PRODUCT_POPUP_v7
    Popup for product details, - / + quantity, tick boxes and manual entry.
    Works in: Billing, Edit Bill, Bill List edit, Requirement.
 
@@ -51,6 +51,15 @@
     return (t >= 2 && t <= 24 && +m[1] > 0) ? t : 1;
   }
   function r3(n){ return +(+n).toFixed(3); }
+  /* Offer packs are only for stockists. Distributors and customers get the normal S / P choice on every product. */
+  function custType(key){
+    var e, t = '';
+    if (key === 'cart') t = getCustomerType($('show-mrp').checked, $('show-sp').checked, $('show-bp').checked);
+    else if (key === 'edit') t = (e = $('edit-cust-type')) ? e.value : '';
+    else if (key === 'bl') t = BL.bill ? BL.bill.customer_type : '';
+    else if (key === 'req') t = (e = $('req-customer-type')) ? e.value : '';
+    return String(t || 'customer').toLowerCase();
+  }
   var PRICES = [['mrp','baseMrp'],['sp','baseSp'],['bp','baseBp']];
   function r6(n){ return +(+n).toFixed(6); }
   /* ROUNDING RULE, used on the total of every row: MRP and SP/DP go up to the next rupee, BP goes down */
@@ -164,6 +173,8 @@
     var L = LISTS[opt.key], src = opt.item || opt.product, note = '';
     pop = { key: opt.key, item: opt.item || null, unit: 's', queue: opt.queue || [], step: opt.step || 1, total: opt.total || 1,
       manual: !src, sugOpen: false, loose: !!src && isLoose(src.item_name) && packSize(src.item_name) > 1 };
+    /* rows saved earlier as loose pieces or at half price can still be opened and changed */
+    pop.offers = custType(opt.key) === 'stockist' || pop.loose; pop.oldHalf = !!opt.item && opt.item.unit === 'p';
     var qty = src ? qtyOf(src.qty) : 1;
     if (opt.item && opt.fromSearch){
       note = 'Already in the list with quantity ' + qty + '. One more is added below.';
@@ -194,13 +205,15 @@
   function refresh(){
     if (!pop) return;
     $('pp-err').textContent = '';
-    var name = $('pp-name').value.trim(), n = packSize(name), prices = LISTS[pop.key].prices;
+    var name = $('pp-name').value.trim(), n = pop.offers ? packSize(name) : 1, prices = LISTS[pop.key].prices;
     if (n < 2) pop.loose = false;
+    var noHalf = n > 1 && !pop.oldHalf;   /* an offer is sold as a full pack or in pieces, not at half price */
+    if (noHalf) pop.unit = 's';
     var q = qtyOf($('pp-qty').value), m = pop.loose ? 1 / n : mult(pop.unit);
     drawPack(n, q, prices);
     drawSuggest(name);
     $('pp-keep').style.display = pop.manual && prices && name && !findProduct(name) ? '' : 'none';
-    document.querySelector('.pp-units').style.display = pop.loose ? 'none' : '';
+    document.querySelector('.pp-units').style.display = pop.loose || noHalf ? 'none' : '';
     $('pp-qtyl').textContent = pop.loose ? 'Quantity (pieces)' : n > 1 ? 'Quantity (packs of ' + n + ')' : 'Quantity';
     document.querySelectorAll('#pp-box [data-u]').forEach(function(b){
       var on = b.getAttribute('data-u') === pop.unit;
@@ -410,6 +423,7 @@
       var sel = el('<select aria-label="Unit"><option value="s">S</option><option value="p">P</option></select>');
       sel.value = it.unit === 'p' ? 'p' : 's';
       if (isLoose(it.item_name)){ sel.disabled = true; sel.title = 'Loose pieces: tap the name to change'; }
+      else if (it.unit !== 'p' && packSize(it.item_name) > 1 && custType('edit') === 'stockist'){ sel.disabled = true; sel.title = 'Offer pack: tap the name to choose pieces'; }
       sel.onchange = function(){
         var full = baseOf(it); it.unit = sel.value; priceRow(it, full);
         renderEditItemsList();

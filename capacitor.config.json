@@ -2,6 +2,7 @@
   "appId": "com.skayurvedam.billing",
   "appName": "SKA Billing",
   "webDir": "src",
+  "backgroundColor": "#0c3524",
   "android": {
     "webContentsDebuggingEnabled": false
   },
