@@ -49,7 +49,8 @@
     return { kind:k, title:first || 'SK Aayurveda', html:html };
   }
 
-  var line = [], now = null;
+  var line = [], now = null, later = [];
+  window.skaAfterMessages = function(fn){ later.push(fn); setTimeout(next, 0); };
   function build(){
     if ($('dg-back')) return;
     var d = document.createElement('div'); d.id = 'dg-back'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'dg-title');
@@ -60,6 +61,7 @@
     $('dg-box').onsubmit = function(e){ e.preventDefault(); if (now && !$('dg-ok').disabled) close(true); };
   }
   function next(){
+    if (!now && !line.length && later.length) return later.shift()();   /* e.g. the payment window waits until "Bill Saved" is closed */
     if (now || !line.length) return;
     if (!document.body) return document.addEventListener('DOMContentLoaded', next);
     build(); now = line.shift();
