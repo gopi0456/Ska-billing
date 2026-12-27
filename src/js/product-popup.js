@@ -1,5 +1,5 @@
 /* ==========================================================
-   SKA_PRODUCT_POPUP_v7
+   SKA_PRODUCT_POPUP_v8
    Popup for product details, - / + quantity, tick boxes and manual entry.
    Works in: Billing, Edit Bill, Bill List edit, Requirement.
 
@@ -504,10 +504,12 @@
     }
     else if (act === 'delsel'){
       var n = tickedIn(key).length;
-      if (n && confirm('Remove ' + n + ' selected product' + (n > 1 ? 's' : '') + '?')){
+      if (n) skaAsk('Remove ' + n + ' selected product' + (n > 1 ? 's' : '') + '?', { ok:'Remove', kind:'del' }).then(function(yes){
+        if (!yes) return;
+        items = L.items();
         for (var i = items.length - 1; i >= 0; i--) if (ticked.has(items[i])) items.splice(i, 1);
         L.render();
-      }
+      });
     }
   });
 

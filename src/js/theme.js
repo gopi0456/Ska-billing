@@ -1,5 +1,5 @@
 /* ==========================================================
-   SKA_THEME_v12 - the look of the whole app (colours, menu, cards, buttons, icons)
+   SKA_THEME_v13 - the look of the whole app (colours, menu, cards, buttons, icons)
    - Six herbal themes. A new one is used each time the app is opened.
    - Settings > App colours lets the user keep one favourite.
    This file only changes how things look. To switch it off, remove its <script> line in index.html.
@@ -81,29 +81,41 @@
   apply(current);
 
   /* ---------- opening screen: the pot is shown until the page behind it is ready ----------
-     Same picture and colours as the first screen in lock/gate.html, so the change from one to the other is not seen. */
+     Same still picture, colour and place as the first screen in lock/gate.html, so the change from one to the other is not seen.
+     The place is measured from the top of the phone's screen, so it does not jump when the page grows under the phone's bars. */
   (function(){
-    var c = document.createElement('style'), d = document.createElement('div'), t0 = performance.now(), ready = 0;
-    c.textContent = `#ska-splash{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0c3524;color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center;opacity:1;transition:opacity .3s}
-#ska-splash .sp-pot{order:-1;width:100px;height:126px;overflow:hidden;contain:strict}
-#ska-splash img{display:block;width:100px;height:3024px;max-width:none;animation:spPot 2.2s steps(24) infinite}
-#ska-splash b{margin-top:16px;font-size:1.45rem;letter-spacing:1.5px;color:#f6bd3b}
-#ska-splash small{margin-top:5px;font-size:.76rem;letter-spacing:3px;opacity:.88}
-#ska-splash i{position:relative;overflow:hidden;width:120px;height:4px;margin-top:24px;border-radius:9px;background:rgba(255,255,255,.18)}
+    var c = document.createElement('style'), d = document.createElement('div'), t0 = performance.now(), ready = 0, again = null;
+    try { again = sessionStorage.getItem('ska_opened'); sessionStorage.setItem('ska_opened', '1'); } catch(e){}
+    var least = again ? 500 : 3000;                          /* a real opening shows the pot for at least 3 seconds */
+    c.textContent = `#ska-splash{position:fixed;top:0;left:0;right:0;bottom:-400px;z-index:2147483647;background:#0c3524;color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center;opacity:1;transition:opacity .45s}
+#ska-splash .sp-in{position:absolute;left:0;right:0;top:var(--spy,30vh);display:flex;flex-direction:column;align-items:center}
+#ska-splash .sp-pot{position:relative;order:-1;width:150px;height:189px;overflow:hidden;contain:strict}
+#ska-splash .sp-1{position:absolute;top:0;left:0;width:150px;height:189px}
+#ska-splash .sp-2{position:absolute;top:0;left:0;width:150px;height:4536px;max-width:none;opacity:0}
+#ska-splash .sp-pot.go .sp-1{opacity:0}#ska-splash .sp-pot.go .sp-2{opacity:1;animation:spPot 2.2s steps(24) infinite}
+#ska-splash b{margin-top:18px;font-size:1.55rem;letter-spacing:1.5px;color:#f6bd3b}
+#ska-splash small{margin-top:6px;font-size:.78rem;letter-spacing:3px;opacity:.88}
+#ska-splash i{position:relative;overflow:hidden;width:130px;height:4px;margin-top:26px;border-radius:9px;background:rgba(255,255,255,.18)}
 #ska-splash i::after{content:"";position:absolute;top:0;left:0;width:45%;height:100%;border-radius:9px;background:#f6bd3b;animation:spBar 1.1s ease-in-out infinite alternate}
 @keyframes spPot{to{transform:translateY(-100%)}}
 @keyframes spBar{to{transform:translateX(122%)}}
-@media (prefers-reduced-motion:reduce){#ska-splash img,#ska-splash i::after{animation:none}}
+@media (prefers-reduced-motion:reduce){#ska-splash .sp-pot.go .sp-2,#ska-splash i::after{animation:none}}
+html.ska-boot{background:#0c3524!important}
 #ska-splash.gone{opacity:0;pointer-events:none}
-@keyframes spEnd{to{visibility:hidden}}#ska-splash{animation:spEnd 0s 8s forwards}`;
+@keyframes spEnd{to{visibility:hidden}}#ska-splash{animation:spEnd 0s 12s forwards}`;
+    root.classList.add('ska-boot');
     d.id = 'ska-splash'; d.setAttribute('aria-hidden', 'true');
-    d.innerHTML = '<b>SK AAYURVEDA</b><small>KEVA SUPER STOCK POINT</small><i></i><div class="sp-pot"><img src="assets/pots-blue.webp" alt=""></div>';
+    d.style.setProperty('--spy', Math.round((screen.height - innerHeight > 220 ? innerHeight : screen.height) * .29) + 'px');
+    d.innerHTML = '<div class="sp-in"><b>SK AAYURVEDA</b><small>KEVA SUPER STOCK POINT</small><i></i><div class="sp-pot"><img class="sp-1" src="assets/pot-first.webp" alt="" decoding="sync"><img class="sp-2" alt=""></div></div>';
+    var film = d.querySelector('.sp-2'), pot = film.parentNode, go = function(){ pot.classList.add('go'); };
+    film.src = 'assets/pots-blue.webp';
+    if (film.decode) film.decode().then(go, function(){}); else film.onload = go;
     (document.head || root).appendChild(c); root.appendChild(d);
     (function look(){
-      var now = performance.now(), p = document.querySelectorAll('.header .ska-pot img');
-      if (!ready && document.readyState === 'complete' && Array.from(p).every(function(i){ return i.complete; })) ready = now;
-      if ((ready && now - ready > 300) || now - t0 > 6000){
-        d.classList.add('gone');
+      var now = performance.now();
+      if (!ready && document.readyState === 'complete') ready = now;
+      if ((ready && now - ready > 400 && now - t0 > least) || now - t0 > 10000){
+        root.classList.remove('ska-boot'); d.classList.add('gone');
         d.addEventListener('transitionend', function(){ d.remove(); c.remove(); });
         return;
       }
@@ -187,6 +199,7 @@
   var EMO = /(?:📅|💲|📱|📋|🛒|📦|✅|⏳|🏪)\uFE0F?\s*/g;
   var cleaned = new WeakSet();
   function cards(){
+    document.querySelectorAll('.item-mobile').forEach(function(e){ if (/^\s*📱/.test(e.textContent)) e.textContent = e.textContent.replace(/^\s*📱\s*/, ''); });
     document.querySelectorAll('.bill-item,.cust-item,.cust-item-req,.mgmt-cust-item,#detail-cust-name,#req-detail-cust-name').forEach(function(c){
       if (cleaned.has(c)) return;
       if (!c.id) cleaned.add(c);
@@ -202,7 +215,6 @@
     });
   }
 
-  var FRAMES = 24;   /* steps in assets/pots-blue.webp */
 
   /* ---------- styles ---------- */
   var leaf = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='130' viewBox='0 0 220 130' fill='none' stroke='white' stroke-opacity='.13' stroke-width='1.6'%3E%3Cpath d='M-10 125C50 110 90 70 112 8'/%3E%3Cpath d='M28 110c-6-20 0-34 14-44 5 18 1 33-14 44zM56 90c-9-17-6-33 6-45 9 16 7 32-6 45zM82 62c-10-14-10-29 0-42 10 13 10 28 0 42zM40 104c14-12 30-13 45-4-13 13-29 15-45 4zM70 78c12-13 27-16 43-9-10 15-26 18-43 9zM93 46c9-14 23-19 38-15-7 15-21 20-38 15z'/%3E%3Cpath d='M150 140c10-34 34-58 72-70M168 104c-4-14 1-25 12-32 3 14-1 25-12 32zM190 84c-1-14 5-24 17-28 1 13-5 23-17 28zM176 100c10-4 22-1 30 8-11 5-22 2-30-8z'/%3E%3C/svg%3E\")";
@@ -382,19 +394,8 @@
 & #blx-modal-body>div:first-child{background:${leaf} right -30px center/200px no-repeat,var(--t-d)!important;border:0!important;border-radius:16px;padding:14px 10px 14px 16px!important;align-items:center;gap:12px}
 & #blx-modal-body>div:first-child::before{content:"";flex:none;width:44px;height:44px;border-radius:50%;background:#fff url(assets/keva-logo.png) center/40px no-repeat}
 & #blx-modal-body>div:first-child h3{flex:1;color:var(--t-a)!important}& #blx-modal-body>div:first-child button{color:#fff!important;width:44px;height:44px}
-/* pots in the header */
-.header .ska-pot{position:absolute;bottom:27px;width:var(--pw);height:var(--ph);overflow:hidden;pointer-events:none;z-index:0;contain:strict}
-.header .ska-pot.l{left:max(3px,env(safe-area-inset-left))}.header .ska-pot.r{right:max(3px,env(safe-area-inset-right));transform:scaleX(-1)}
-.header .ska-pot img{display:block;width:100%;height:calc(var(--ph)*${FRAMES});max-width:none;animation:skaPot 2.2s steps(${FRAMES}) infinite}
-.pots-rest .ska-pot img{animation-play-state:paused!important}
-.header .ska-pot.r img{animation-delay:-1.1s}
-@keyframes skaPot{to{transform:translateY(-100%)}}
-.header.no-pots .ska-pot{display:none}
 & .header .ska-logo{flex:none!important}
-& .header>:not(.ska-pot){position:relative;z-index:1}
-@media (min-width:600px){.header .ska-pot.l{left:calc(50% - 300px)}.header .ska-pot.r{right:calc(50% - 300px)}}
-@media (max-height:480px) and (orientation:landscape){& .header{position:relative!important;z-index:0!important}& .tabs{position:relative!important;top:0!important;z-index:1!important}.header .ska-pot{bottom:22px}}
-@media print{.ska-pot{display:none}}
+@media (max-height:480px) and (orientation:landscape){& .header{position:relative!important;z-index:0!important}& .tabs{position:relative!important;top:0!important;z-index:1!important}}
 /* herbal drawings on cards and buttons */
 & .card,& .blx-card,& .modal-content,& .blx-modal-box,& #pp-box,& #sec-box,& .glass-card{background-color:#fff!important;background-image:var(--art-full)!important;background-repeat:repeat!important;background-position:center top!important;background-size:210px 210px!important}
 & .bill-item,& .cust-item,& .cust-item-req,& .mgmt-cust-item,& .req-item,& .blx-item,& .edit-item-row.pp-row{background-color:#fff!important;background-image:var(--art-full)!important;background-repeat:repeat!important;background-position:right top!important;background-size:170px 170px!important}
@@ -502,6 +503,9 @@
 & .bill-item .bill-actions .btn{width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:8px 4px!important;white-space:nowrap}
 & .bill-item .bill-actions .btn:last-child:nth-child(odd){grid-column:1/-1}
 & .bill-item.completed .bill-actions{grid-template-columns:repeat(3,1fr)}& .bill-item.completed .bill-actions .btn:last-child:nth-child(3){grid-column:auto}
+/* totals share the whole line, also when SP or BP is switched off */
+& #summary-grid{display:flex!important;gap:8px}& #summary-grid>div{flex:1 1 0;min-width:0}
+& .item-mobile{--m:${mask('phone')}}& .item-mobile::before{content:"";display:inline-block;width:1.1em;height:1.1em;margin-right:4px;vertical-align:-.2em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 /* a long press on a button must not select its words */
 & button,& .tabs,& label,& h3{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 & .manual-prod-item .prod-name{color:var(--ink)!important}& .manual-prod-item .prod-prices{color:var(--muted)!important}
@@ -554,54 +558,18 @@
     m.insertBefore(d, list);
   }
 
-  /* ---------- a pot on the fire at each side of the header ----------
-     One small picture strip holds all 24 steps. The phone's screen chip only slides it,
-     so nothing is drawn again and the app stays quick. */
-  function pots(){
-    var h = document.querySelector('.header'); if (!h || h.querySelector('.ska-pot')) return;
-    ['l', 'r'].forEach(function(side){
-      var d = document.createElement('div'); d.className = 'ska-pot ' + side; d.setAttribute('aria-hidden', 'true');
-      d.innerHTML = '<img src="assets/pots-blue.webp" alt="" decoding="async">';
-      d.firstChild.onerror = function(){ d.remove(); };
-      h.appendChild(d);
-    });
-    potSize(); window.addEventListener('resize', potSize);
-    /* the fire rests while scrolling, typing or in a window, and after 20 quiet seconds; a touch wakes it */
-    var wake = 0, sleep = 0;
-    function play(){ root.classList.remove('pots-rest'); clearTimeout(sleep); sleep = setTimeout(function(){ root.classList.add('pots-rest'); }, 20000); }
-    function rest(ms){
-      root.classList.add('pots-rest'); clearTimeout(wake);
-      wake = setTimeout(function(){ var a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return rest(1500); play(); }, ms);
-    }
-    window.addEventListener('scroll', function(){ rest(500); }, { passive:true });
-    ['focusin', 'click'].forEach(function(e){ document.addEventListener(e, function(){ rest(900); }, { passive:true }); });
-    play();
-  }
-  /* as big as the free space beside the shop name allows; hidden when a long name needs the room */
-  var potKey = '';
-  function potSize(){
-    var h = document.querySelector('.header'), t = h && h.querySelector('h2'); if (!t || !h.querySelector('.ska-pot')) return;
-    var z = window.devicePixelRatio || 1, vw = document.documentElement.clientWidth, r = document.createRange(), lo = vw, hi = 0;
-    r.selectNodeContents(t);
-    Array.prototype.concat.call([], Array.from(r.getClientRects()), Array.from(t.querySelectorAll('img')).map(function(i){ return i.getBoundingClientRect(); }))
-      .forEach(function(b){ if (b.width > 1 && b.width < vw * .98){ lo = Math.min(lo, b.left); hi = Math.max(hi, b.right); } });
-    var room = Math.min(lo, vw - hi) + 4, tall = (h.offsetHeight - 26) * 168 / 212, w = Math.floor(Math.min(vw < 600 ? 62 : 78, room, tall)), key = [w, z, vw].join();
-    if (key === potKey) return; potKey = key;
-    h.classList.toggle('no-pots', w < 34);
-    h.style.setProperty('--pw', w + 'px'); h.style.setProperty('--ph', Math.round(w * 212 / 168 * z) / z + 'px');
-  }
-
   /* ---------- keep icons drawn as screens change ---------- */
   var waiting = false;
-  function later(){ if (waiting) return; waiting = true; requestAnimationFrame(function(){ waiting = false; try { icons(); cards(); editHead(); potSize(); } catch(e){ console.error('theme', e); } }); }
+  function later(){ if (waiting) return; waiting = true; requestAnimationFrame(function(){ waiting = false; try { icons(); cards(); editHead(); } catch(e){ console.error('theme', e); } }); }
   function start(){
     document.head.appendChild(st);   /* after every older style */
-    icons(); cards(); picker(); level2(); pots();
+    icons(); cards(); picker(); level2();
     new MutationObserver(later).observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['placeholder'] });
     var hd = document.querySelector('.header');
-    var size = function(){ root.style.setProperty('--hh', hd.offsetHeight + 'px'); };
-    if (hd){ size(); if (window.ResizeObserver) new ResizeObserver(function(){ size(); potSize(); }).observe(hd); }
+    /* the header also grows when the phone adds room for its status bar, so its full height is watched: the menu then never slides over the shop name */
+    var was = 0, size = function(){ var h = hd.offsetHeight; if (h !== was){ was = h; root.style.setProperty('--hh', h + 'px'); } };
+    if (hd){ size(); if (window.ResizeObserver) new ResizeObserver(size).observe(hd, { box:'border-box' }); window.addEventListener('resize', size); window.addEventListener('scroll', size, { passive:true }); }
   }
   document.addEventListener('DOMContentLoaded', start);
-  window.addEventListener('load', function(){ document.head.appendChild(st); picker(); later(); potSize(); });
+  window.addEventListener('load', function(){ document.head.appendChild(st); picker(); later(); });
 })();

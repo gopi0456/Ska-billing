@@ -51,3 +51,5 @@ apk-out/
 SKA_Backup_*.json
 android/.kotlin/
 .github/workflows/
+src-locked/
+capacitor.config.json.open
